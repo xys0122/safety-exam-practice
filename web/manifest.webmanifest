@@ -1,7 +1,7 @@
 {
-  "name": "安全员刷题工具 · 示例版",
-  "short_name": "安全员刷题",
-  "description": "C1/C2 自编示例题，支持分题型练习、错题本、收藏与进度备份。",
+  "name": "随手刷题 · 通用题库",
+  "short_name": "随手刷题",
+  "description": "自建多科题库，支持 Excel 和 JSON 导入、分题型练习、错题本、收藏与进度备份。",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FAF9F6",

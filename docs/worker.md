@@ -19,7 +19,7 @@ npm run build
 
 1. 在 `v2-cloud` 下把 `wrangler.example.jsonc` 复制为 `wrangler.jsonc`。这个本地配置文件已被 Git 忽略。
 2. 选用独立的 Worker 名称和 D1 数据库。在配置里更新数据库名称及全零占位 ID，绑定名保留 `DB`。用 [schema.sql](../v2-cloud/schema.sql) 初始化自己的数据库。
-3. 保留静态资源目录 `../web`、绑定名 `ASSETS` 及 `/api/*`、`/banks/*` 两条优先交给 Worker 处理的路径。只把可公开的文件放到静态资源目录中。
+3. 保留静态资源目录 `../web`、绑定名 `ASSETS` 和 `run_worker_first` 的 `true` 设置。Worker 按 `web/banks/catalog.json` 筛选示例题库，所有请求先经过 Worker。只把可公开的文件放到静态资源目录中。
 4. 用本地 `.dev.vars` 或托管环境的密钥管理功能设置 `ACCESS_PASSCODE`，使用随机、无空格的可打印 ASCII 字符。不要把口令写入示例配置或提交到仓库。
 5. 本地模拟时可运行 `npx wrangler d1 execute DB --local --file=schema.sql`，再执行 `npm run dev`。访问终端显示的本机地址，用两个浏览器分别测试上传和拉取。
 

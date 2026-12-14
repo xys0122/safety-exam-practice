@@ -19,7 +19,12 @@ private/
 *.zip
 *_bank_export.json
 safety-exam-progress-*.json
-# Keep real banks outside this repository. Only the two example files are tracked.
+# Keep real banks outside this repository. Only the catalog and public examples are tracked.
 /web/banks/*
 !/web/banks/c1_bank.json
 !/web/banks/c2_bank.json
+!/web/banks/catalog.json
+!/web/banks/math.json
+!/web/banks/english.json
+!/web/banks/computer.json
+practice-progress-*.json

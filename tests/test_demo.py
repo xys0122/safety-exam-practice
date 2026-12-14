@@ -1,14 +1,14 @@
 import json
 import unittest
 
-from scripts.build_offline import OUTPUT, WEB, render
+from scripts.build_offline import OUTPUT, read_banks, render
 
 
 class DemoTests(unittest.TestCase):
     def test_demo_questions(self):
-        ids = set()
-        for bank in ['C1', 'C2']:
-            data = json.loads((WEB / 'banks' / (bank.lower() + '_bank.json')).read_text(encoding='utf-8'))
+        for entry in read_banks():
+            ids = set()
+            bank, data = entry['id'], entry['data']
             self.assertEqual(data['meta']['bank'], bank)
             self.assertEqual(len(data['items']), data['meta']['directory_total'])
             questions = []
@@ -23,10 +23,9 @@ class DemoTests(unittest.TestCase):
                 else:
                     self.assertEqual(item['kind'], 'question')
                     questions.append(item)
-            self.assertEqual(len(questions), 12)
-            self.assertEqual({q['type'] for q in questions}, {'single', 'multi', 'judge'})
+            self.assertTrue(questions)
             for q in questions:
-                self.assertRegex(q['id'], '^' + bank + '-DEMO-[0-9-]+$')
+                self.assertRegex(q['id'], r'^[\w.-]{1,80}$')
                 self.assertNotIn(q['id'], ids)
                 ids.add(q['id'])
                 self.assertTrue(q['stem'] and q['explanation'])
@@ -46,5 +45,8 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(OUTPUT.read_text(encoding='utf-8'), html)
         self.assertNotIn('EMBEDDED_BANK_SLOT', html)
         self.assertNotIn('<script src=', html)
-        for code in ['c1', 'c2']:
-            self.assertEqual(html.count(f'id="embedded-bank-{code}"'), 1)
+        marker = 'id="embedded-catalog">'
+        embedded = json.loads(html.split(marker, 1)[1].split('</script>', 1)[0])
+        self.assertEqual(embedded, read_banks())
+        for entry in embedded:
+            self.assertEqual(entry['data']['meta']['bank'], entry['id'])

@@ -1,0 +1,367 @@
+{
+  "meta": {
+    "bank": "english",
+    "name": "英语基础",
+    "source": "自编示例题",
+    "version": "演示版 1.0",
+    "directory_total": 10,
+    "counts": {
+      "single": 4,
+      "multi": 2,
+      "judge": 3,
+      "case_groups": 1,
+      "case_empty_groups": 0,
+      "case_subquestions": 3,
+      "case_subquestions_valid": 3,
+      "case_subquestions_placeholder": 0
+    }
+  },
+  "items": [
+    {
+      "id": "english-DEMO-0001",
+      "page_no": 1,
+      "kind": "question",
+      "type": "single",
+      "stem": "选出正确的动词形式。My sister ___ to school by bus every day.",
+      "options": [
+        {
+          "key": "A",
+          "text": "go"
+        },
+        {
+          "key": "B",
+          "text": "goes"
+        },
+        {
+          "key": "C",
+          "text": "going"
+        },
+        {
+          "key": "D",
+          "text": "to go"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "every day 表示经常发生的事。主语 My sister 是第三人称单数，动词 go 用 goes。",
+      "needs_review": false
+    },
+    {
+      "id": "english-DEMO-0002",
+      "page_no": 2,
+      "kind": "question",
+      "type": "single",
+      "stem": "选出与句意相符的单词。It is raining. Please take an ___ with you.",
+      "options": [
+        {
+          "key": "A",
+          "text": "desk"
+        },
+        {
+          "key": "B",
+          "text": "pencil"
+        },
+        {
+          "key": "C",
+          "text": "apple"
+        },
+        {
+          "key": "D",
+          "text": "umbrella"
+        }
+      ],
+      "answer": [
+        "D"
+      ],
+      "explanation": "umbrella 意为“雨伞”，与下雨的情境相符，前面用 an。",
+      "needs_review": false
+    },
+    {
+      "id": "english-DEMO-0003",
+      "page_no": 3,
+      "kind": "question",
+      "type": "single",
+      "stem": "补全句子。We ___ a film at the cinema yesterday.",
+      "options": [
+        {
+          "key": "A",
+          "text": "watched"
+        },
+        {
+          "key": "B",
+          "text": "watch"
+        },
+        {
+          "key": "C",
+          "text": "watching"
+        },
+        {
+          "key": "D",
+          "text": "watches"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "yesterday 表示过去的时间。watch 的一般过去式为 watched。",
+      "needs_review": false
+    },
+    {
+      "id": "english-DEMO-0004",
+      "page_no": 4,
+      "kind": "question",
+      "type": "single",
+      "stem": "补全问句。___ apples are there in the basket?",
+      "options": [
+        {
+          "key": "A",
+          "text": "How much"
+        },
+        {
+          "key": "B",
+          "text": "How long"
+        },
+        {
+          "key": "C",
+          "text": "How many"
+        },
+        {
+          "key": "D",
+          "text": "How often"
+        }
+      ],
+      "answer": [
+        "C"
+      ],
+      "explanation": "apples 是可数名词复数。询问数量用 How many。",
+      "needs_review": false
+    },
+    {
+      "id": "english-DEMO-0005",
+      "page_no": 5,
+      "kind": "question",
+      "type": "multi",
+      "stem": "以下哪些词是名词的复数形式？",
+      "options": [
+        {
+          "key": "A",
+          "text": "children"
+        },
+        {
+          "key": "B",
+          "text": "mouse"
+        },
+        {
+          "key": "C",
+          "text": "feet"
+        },
+        {
+          "key": "D",
+          "text": "tooth"
+        },
+        {
+          "key": "E",
+          "text": "person"
+        }
+      ],
+      "answer": [
+        "A",
+        "C"
+      ],
+      "explanation": "child 的复数是 children，foot 的复数是 feet。mouse、tooth 和 person 在这里都是单数。",
+      "needs_review": false
+    },
+    {
+      "id": "english-DEMO-0006",
+      "page_no": 6,
+      "kind": "question",
+      "type": "multi",
+      "stem": "以下哪些句子使用了一般过去时？",
+      "options": [
+        {
+          "key": "A",
+          "text": "They play chess every Friday."
+        },
+        {
+          "key": "B",
+          "text": "We visited a farm yesterday."
+        },
+        {
+          "key": "C",
+          "text": "I am reading a book."
+        },
+        {
+          "key": "D",
+          "text": "She wrote a letter last night."
+        },
+        {
+          "key": "E",
+          "text": "He will arrive tomorrow."
+        }
+      ],
+      "answer": [
+        "B",
+        "D"
+      ],
+      "explanation": "visited 是 visit 的过去式，wrote 是 write 的过去式。另三句分别使用一般现在时、现在进行时和一般将来时。",
+      "needs_review": false
+    },
+    {
+      "id": "english-DEMO-0007",
+      "page_no": 7,
+      "kind": "question",
+      "type": "judge",
+      "stem": "“The keys are under the chair.” 的意思是“钥匙在椅子下面”。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "under 表示“在……下面”，the chair 指这把椅子。",
+      "needs_review": false
+    },
+    {
+      "id": "english-DEMO-0008",
+      "page_no": 8,
+      "kind": "question",
+      "type": "judge",
+      "stem": "“a quarter past six” 表示六点四十五分。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "a quarter 是一刻钟，past six 表示过了六点，因此是六点十五分。",
+      "needs_review": false
+    },
+    {
+      "id": "english-DEMO-0009",
+      "page_no": 9,
+      "kind": "question",
+      "type": "judge",
+      "stem": "“Can you help me?” 可以用来请求别人帮忙。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "这个问句可以用来提出请求，意思是“你能帮帮我吗？”",
+      "needs_review": false
+    },
+    {
+      "id": "english-DEMO-0010",
+      "page_no": 10,
+      "kind": "case",
+      "type": "case",
+      "background": "Join our book club this Saturday! We will meet in Room 3 at the library from 10:00 a.m. to 11:30 a.m. Bring a notebook and a pencil. We will read a short story and draw a new cover for it. The club will provide paper and colored pens.",
+      "sub_questions": [
+        {
+          "id": "english-DEMO-0010-1",
+          "sub_no": 1,
+          "type": "single",
+          "stem": "Where will the book club meet?",
+          "options": [
+            {
+              "key": "A",
+              "text": "In Room 3 at the library."
+            },
+            {
+              "key": "B",
+              "text": "In the school garden."
+            },
+            {
+              "key": "C",
+              "text": "In a bookshop."
+            },
+            {
+              "key": "D",
+              "text": "In Room 2 at the library."
+            }
+          ],
+          "answer": [
+            "A"
+          ],
+          "explanation": "通知中的 in Room 3 at the library 表明活动地点是图书馆的 3 号房间。",
+          "needs_review": false
+        },
+        {
+          "id": "english-DEMO-0010-2",
+          "sub_no": 2,
+          "type": "multi",
+          "stem": "What does the notice ask you to bring?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Paper."
+            },
+            {
+              "key": "B",
+              "text": "A notebook."
+            },
+            {
+              "key": "C",
+              "text": "Colored pens."
+            },
+            {
+              "key": "D",
+              "text": "A pencil."
+            }
+          ],
+          "answer": [
+            "B",
+            "D"
+          ],
+          "explanation": "通知写着 Bring a notebook and a pencil. 纸和彩笔由读书会提供。",
+          "needs_review": false
+        },
+        {
+          "id": "english-DEMO-0010-3",
+          "sub_no": 3,
+          "type": "judge",
+          "stem": "根据通知判断，活动将持续两个小时。",
+          "options": [
+            {
+              "key": "A",
+              "text": "正确"
+            },
+            {
+              "key": "B",
+              "text": "错误"
+            }
+          ],
+          "answer": [
+            "B"
+          ],
+          "explanation": "活动从上午 10 点到 11 点半，共 90 分钟，即一个半小时。",
+          "needs_review": false
+        }
+      ],
+      "needs_review": false
+    }
+  ]
+}

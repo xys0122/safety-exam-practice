@@ -26,11 +26,82 @@ DB_PATH = HERE / 'local_v2.sqlite3'
 SCHEMA_PATH = HERE / 'schema.sql'
 
 SYNC_CODE_RE = re.compile(r'^[A-Za-z0-9_-]{4,32}$')
-BANK_RE = re.compile(r'^[A-Za-z0-9_-]{1,16}$')
-QID_RE = re.compile(r'^[A-Za-z0-9_-]{1,32}$')
+ID_RE = re.compile(r'[\w.-]{1,80}')
+RESERVED_IDS = {
+    'prototype', 'constructor', '__proto__', '__defineGetter__', '__defineSetter__',
+    '__lookupGetter__', '__lookupSetter__', 'hasOwnProperty', 'isPrototypeOf',
+    'propertyIsEnumerable', 'toString', 'valueOf', 'toLocaleString',
+}
 MAX_STATE_BYTES = 2 * 1024 * 1024
-STATIC_FILES = {'index.html', 'manifest.webmanifest', 'icon.svg', 'sw.js'}
-BANK_FILES = {'banks/c1_bank.json', 'banks/c2_bank.json'}
+STATIC_FILES = {'index.html', 'manifest.webmanifest', 'icon.svg', 'sw.js', 'bank-format.js', 'xlsx-reader.js', 'question-bank-template.xlsx'}
+
+
+def valid_id(value) -> bool:
+    # Python's Unicode \w includes letters, numbers and underscore.
+    return (isinstance(value, str) and ID_RE.fullmatch(value) is not None
+            and bool(value.strip('.')) and value not in RESERVED_IDS)
+
+
+def read_catalog(web_root: Path) -> list:
+    path = web_root / 'banks' / 'catalog.json'
+    if path.resolve() != path or not path.is_file():
+        raise ValueError('找不到题库目录')
+    entries = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(entries, list):
+        raise ValueError('题库目录应为数组')
+    result = []
+    ids, files = set(), set()
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        bank, name, filename = entry.get('id'), entry.get('name'), entry.get('file')
+        if not (valid_id(bank) and isinstance(name, str) and name.strip()
+                and isinstance(filename, str) and filename.endswith('.json')
+                and not filename.startswith('.') and filename.lower() != 'catalog.json'
+                and valid_id(filename[:-5]) and bank not in ids and filename not in files):
+            continue
+        ids.add(bank)
+        files.add(filename)
+        result.append({'id': bank, 'name': name, 'file': filename})
+    return result
+
+
+def valid_count(value) -> bool:
+    return type(value) is int and 0 <= value <= 2**53 - 1
+
+
+def valid_answer(record) -> bool:
+    if not isinstance(record, dict) or record.keys() - {'chosen', 'correct', 'ts'}:
+        return False
+    chosen = record.get('chosen', [])
+    return (isinstance(chosen, list) and len(chosen) <= 6
+            and all(isinstance(key, str) and re.fullmatch('[A-F]', key) for key in chosen)
+            and len(set(chosen)) == len(chosen)
+            and isinstance(record.get('correct'), bool) and valid_count(record.get('ts', 0)))
+
+
+def valid_progress(state) -> bool:
+    """Only sync progress, never bank files, question texts or connection settings."""
+    if not isinstance(state, dict) or state.keys() - {'banks', 'settings'}:
+        return False
+    banks = state.get('banks')
+    settings = state.get('settings', {})
+    if not (isinstance(banks, dict) and isinstance(settings, dict)
+            and not settings.keys() - {'autoNext'} and isinstance(settings.get('autoNext', False), bool)):
+        return False
+    for bank, progress in banks.items():
+        if (not valid_id(bank) or not isinstance(progress, dict)
+                or progress.keys() - {'answers', 'wrongs', 'favorites', 'lastSeqPage'}
+                or not valid_count(progress.get('lastSeqPage', 1))):
+            return False
+        for field, check in [('answers', valid_answer), ('wrongs', valid_count),
+                             ('favorites', lambda value: isinstance(value, bool))]:
+            records = progress.get(field, {})
+            if not isinstance(records, dict) or not all(
+                valid_id(qid) and check(value) for qid, value in records.items()
+            ):
+                return False
+    return True
 
 
 def valid_origin(origin: str) -> bool:
@@ -93,7 +164,7 @@ def make_handler(web_dir: Path, db_path: Path, passcode: str | None, allow_origi
             self.send_header('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS')
             self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Access-Passcode')
 
-        def _send_json(self, data: dict, status: int = 200):
+        def _send_json(self, data: dict | list, status: int = 200):
             body = json.dumps(data, ensure_ascii=False).encode('utf-8', 'backslashreplace')
             self.send_response(status)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
@@ -167,14 +238,15 @@ def make_handler(web_dir: Path, db_path: Path, passcode: str | None, allow_origi
                     })
 
                 if path == '/api/stats/hardest':
-                    qs = parse_qs(parsed.query)
-                    bank = (qs.get('bank') or ['C2'])[0]
+                    qs = parse_qs(parsed.query, keep_blank_values=True)
+                    banks = qs.get('bank', [])
+                    if len(banks) != 1 or not valid_id(banks[0]):
+                        return self._send_json({'ok': False, 'error': '请指定一个有效的题库标识'}, 400)
+                    bank = banks[0]
                     try:
                         limit = min(100, max(1, int((qs.get('limit') or ['50'])[0])))
                     except ValueError:
                         limit = 50
-                    if not BANK_RE.fullmatch(bank):
-                        return self._send_json({'ok': False, 'error': '无效题库标识'}, 400)
                     with closing(sqlite3.connect(db_path)) as conn:
                         rows = conn.execute(
                             '''SELECT qid, attempts, wrongs,
@@ -196,25 +268,37 @@ def make_handler(web_dir: Path, db_path: Path, passcode: str | None, allow_origi
 
                 return self._send_json({'ok': False, 'error': '未找到接口'}, 404)
 
-            # Only the PWA and sample banks are served. Other files are private.
-            rel = 'index.html' if path == '/' else path[1:]
-            if rel not in STATIC_FILES | BANK_FILES:
+            rel = 'index.html' if path == '/' else unquote(path[1:])
+            bank_file = rel.startswith('banks/')
+            if bank_file:
+                if not self._check_passcode():
+                    return self._send_json({'ok': False, 'error': '需要有效的访问口令才能读取题库'}, 401)
+                try:
+                    catalog = read_catalog(web_root)
+                except (OSError, ValueError, RuntimeError):
+                    return self.send_error(404)
+                if rel == 'banks/catalog.json':
+                    return self._send_json(catalog)
+                if not any(rel == 'banks/' + entry['file'] for entry in catalog):
+                    return self.send_error(404)
+            elif rel not in STATIC_FILES:
                 return self.send_error(404)
-            if rel in BANK_FILES and not self._check_passcode():
-                return self._send_json({'ok': False, 'error': '需要有效的访问口令才能读取题库'}, 401)
-            target = (web_root / rel).resolve()
-            if target != web_root / rel or not target.is_file():
+            try:
+                target = (web_root / rel).resolve()
+                if target != web_root / rel or not target.is_file():
+                    return self.send_error(404)
+                data = target.read_bytes()
+            except (OSError, RuntimeError):
                 return self.send_error(404)
             ctype, _ = mimetypes.guess_type(str(target))
-            data = target.read_bytes()
             self.send_response(200)
-            if rel == 'sw.js':
+            if rel.endswith('.js'):
                 ctype = 'text/javascript'
             elif rel == 'manifest.webmanifest':
                 ctype = 'application/manifest+json'
             self.send_header('Content-Type', ctype or 'application/octet-stream')
             self.send_header('Content-Length', str(len(data)))
-            self.send_header('Cache-Control', 'private, no-store' if rel in BANK_FILES else 'no-cache')
+            self.send_header('Cache-Control', 'private, no-store' if bank_file else 'no-cache')
             self._send_cors()
             self.end_headers()
             self.wfile.write(data)
@@ -236,11 +320,9 @@ def make_handler(web_dir: Path, db_path: Path, passcode: str | None, allow_origi
 
             if path == '/api/stats/event':
                 bank, qid, correct = body.get('bank'), body.get('qid'), body.get('correct')
-                if type(qid) is int:
+                if type(qid) is int and abs(qid) <= 2**53 - 1:
                     qid = str(qid)
-                if not (isinstance(bank, str) and BANK_RE.fullmatch(bank)
-                        and isinstance(qid, str) and QID_RE.fullmatch(qid)
-                        and isinstance(correct, bool)):
+                if not (valid_id(bank) and valid_id(qid) and isinstance(correct, bool)):
                     return self._send_json({'ok': False, 'error': '无效题库、题号或答题结果'}, 400)
                 now = int(time.time() * 1000)
                 with closing(sqlite3.connect(db_path)) as conn:
@@ -272,8 +354,8 @@ def make_handler(web_dir: Path, db_path: Path, passcode: str | None, allow_origi
             if err:
                 return self._send_json({'ok': False, 'error': err[0]}, err[1])
             state = body.get('state')
-            if not isinstance(state, dict):
-                return self._send_json({'ok': False, 'error': '缺少 state 对象'}, 400)
+            if not valid_progress(state):
+                return self._send_json({'ok': False, 'error': '请仅提交有效的题库进度及设置'}, 400)
             try:
                 state_json = json.dumps(state, separators=(',', ':'), allow_nan=False)
             except (ValueError, RecursionError):

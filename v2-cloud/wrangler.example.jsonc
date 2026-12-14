@@ -1,17 +1,17 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "safety-practice-demo",
+  "name": "practice-bank-demo",
   "main": "src/worker.js",
   "compatibility_date": "2026-06-01",
   "assets": {
     "directory": "../web",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/banks/*"]
+    "run_worker_first": true
   },
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "safety-practice-demo",
+      "database_name": "practice-bank-demo",
       "database_id": "00000000-0000-0000-0000-000000000000"
     }
   ]

@@ -1,7 +1,7 @@
 // Only cache this app's shell. The standalone HTML is the fully offline edition.
 const prefix = 'practice-shell-' + self.registration.scope + '-';
-const cacheName = prefix + '1';
-const urls = ['./', './index.html', './manifest.webmanifest', './icon.svg']
+const cacheName = prefix + '2';
+const urls = ['./', './index.html', './manifest.webmanifest', './icon.svg', './xlsx-reader.js', './bank-format.js']
   .map(file => new URL(file, self.registration.scope).href);
 
 self.addEventListener('install', event => {

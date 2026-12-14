@@ -1,0 +1,363 @@
+{
+  "meta": {
+    "bank": "computer",
+    "name": "计算机基础",
+    "source": "自编示例题",
+    "version": "演示版 1.0",
+    "directory_total": 10,
+    "counts": {
+      "single": 4,
+      "multi": 2,
+      "judge": 3,
+      "case_groups": 1,
+      "case_empty_groups": 0,
+      "case_subquestions": 3,
+      "case_subquestions_valid": 3,
+      "case_subquestions_placeholder": 0
+    }
+  },
+  "items": [
+    {
+      "id": "computer-DEMO-0001",
+      "page_no": 1,
+      "kind": "question",
+      "type": "single",
+      "stem": "在电子表格中，单元格 C5 位于什么位置？",
+      "options": [
+        {
+          "key": "A",
+          "text": "第 5 列第 3 行"
+        },
+        {
+          "key": "B",
+          "text": "C 列第 5 行"
+        },
+        {
+          "key": "C",
+          "text": "C 列第 6 行"
+        },
+        {
+          "key": "D",
+          "text": "第 5 列第 5 行"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "常用的 A1 引用方式用字母表示列、数字表示行。C5 就是 C 列与第 5 行的交点。",
+      "needs_review": false
+    },
+    {
+      "id": "computer-DEMO-0002",
+      "page_no": 2,
+      "kind": "question",
+      "type": "single",
+      "stem": "一幅位图宽 800 像素、高 600 像素。整幅图共有多少个像素？",
+      "options": [
+        {
+          "key": "A",
+          "text": "1400 个"
+        },
+        {
+          "key": "B",
+          "text": "48000 个"
+        },
+        {
+          "key": "C",
+          "text": "480000 个"
+        },
+        {
+          "key": "D",
+          "text": "4800000 个"
+        }
+      ],
+      "answer": [
+        "C"
+      ],
+      "explanation": "将每行的 800 个像素乘以 600 行，得到 480000 个像素。",
+      "needs_review": false
+    },
+    {
+      "id": "computer-DEMO-0003",
+      "page_no": 3,
+      "kind": "question",
+      "type": "single",
+      "stem": "下面哪个文件名的扩展名通常代表纯文本文件？",
+      "options": [
+        {
+          "key": "A",
+          "text": "notes.txt"
+        },
+        {
+          "key": "B",
+          "text": "notes.png"
+        },
+        {
+          "key": "C",
+          "text": "notes.mp3"
+        },
+        {
+          "key": "D",
+          "text": "notes.mp4"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "扩展名 .txt 通常用于纯文本文件。.png、.mp3 和 .mp4 分别常用于图片、音频和视频。",
+      "needs_review": false
+    },
+    {
+      "id": "computer-DEMO-0004",
+      "page_no": 4,
+      "kind": "question",
+      "type": "single",
+      "stem": "用十进制表示二进制整数 1011，结果是多少？",
+      "options": [
+        {
+          "key": "A",
+          "text": "7"
+        },
+        {
+          "key": "B",
+          "text": "9"
+        },
+        {
+          "key": "C",
+          "text": "10"
+        },
+        {
+          "key": "D",
+          "text": "11"
+        }
+      ],
+      "answer": [
+        "D"
+      ],
+      "explanation": "从右向左，各位的权值为 1、2、4、8。对应数字为 1 的各位相加，8 + 2 + 1 = 11。",
+      "needs_review": false
+    },
+    {
+      "id": "computer-DEMO-0005",
+      "page_no": 5,
+      "kind": "question",
+      "type": "multi",
+      "stem": "以下哪些设备可以直接把用户的输入传给计算机？",
+      "options": [
+        {
+          "key": "A",
+          "text": "键盘"
+        },
+        {
+          "key": "B",
+          "text": "普通音箱"
+        },
+        {
+          "key": "C",
+          "text": "鼠标"
+        },
+        {
+          "key": "D",
+          "text": "普通投影仪"
+        },
+        {
+          "key": "E",
+          "text": "仅支持打印的打印机"
+        }
+      ],
+      "answer": [
+        "A",
+        "C"
+      ],
+      "explanation": "键盘输入按键，鼠标输入位置和点击信息。其余三类设备主要输出声音、画面或纸质内容。",
+      "needs_review": false
+    },
+    {
+      "id": "computer-DEMO-0006",
+      "page_no": 6,
+      "kind": "question",
+      "type": "multi",
+      "stem": "电子表格的 A1、A2、A3 中依次为 4、6、8。哪些公式的计算结果是 18？",
+      "options": [
+        {
+          "key": "A",
+          "text": "=A1*A2"
+        },
+        {
+          "key": "B",
+          "text": "=SUM(A1:A3)"
+        },
+        {
+          "key": "C",
+          "text": "=A3-A1"
+        },
+        {
+          "key": "D",
+          "text": "=A1+A2+A3"
+        },
+        {
+          "key": "E",
+          "text": "=A2+A3"
+        }
+      ],
+      "answer": [
+        "B",
+        "D"
+      ],
+      "explanation": "SUM(A1:A3) 和逐格相加都得到 4 + 6 + 8 = 18。其他三个公式分别得到 24、4、14。",
+      "needs_review": false
+    },
+    {
+      "id": "computer-DEMO-0007",
+      "page_no": 7,
+      "kind": "question",
+      "type": "judge",
+      "stem": "只把照片的文件名从 flower.jpg 改为 flower.png，就完成了图片格式转换。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "改名只改变文件名。要转换格式，需要用图片工具将图像重新编码并保存为 PNG。",
+      "needs_review": false
+    },
+    {
+      "id": "computer-DEMO-0008",
+      "page_no": 8,
+      "kind": "question",
+      "type": "judge",
+      "stem": "按常用的字节定义，1 字节等于 8 个比特。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "字节通常记为 B，比特记为 bit。1 B = 8 bit。",
+      "needs_review": false
+    },
+    {
+      "id": "computer-DEMO-0009",
+      "page_no": 9,
+      "kind": "question",
+      "type": "judge",
+      "stem": "在文本编辑器中，复制一段已选中的文字会同时删除原来的文字。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "复制会把所选文字放入剪贴板，原文仍保留。剪切才会移除选中的文字。",
+      "needs_review": false
+    },
+    {
+      "id": "computer-DEMO-0010",
+      "page_no": 10,
+      "kind": "case",
+      "type": "case",
+      "background": "读书角用电子表格记录一周的借阅情况。A 列是类别，B 列是借出册数，C 列是其中已归还的册数。第 1 行为表头。第 2 行是故事书，借出 12 册，归还 9 册。第 3 行是科普书，借出 8 册，归还 6 册。第 4 行是绘本，借出 10 册，归还 10 册。",
+      "sub_questions": [
+        {
+          "id": "computer-DEMO-0010-1",
+          "sub_no": 1,
+          "type": "single",
+          "stem": "要在 D2 计算故事书尚未归还的册数，应该输入哪个公式？",
+          "options": [
+            {
+              "key": "A",
+              "text": "=B2-C2"
+            },
+            {
+              "key": "B",
+              "text": "=B2+C2"
+            },
+            {
+              "key": "C",
+              "text": "=B3-C3"
+            },
+            {
+              "key": "D",
+              "text": "=C2-B2"
+            }
+          ],
+          "answer": [
+            "A"
+          ],
+          "explanation": "第 2 行是故事书，用借出的 B2 减去归还的 C2，结果为 3 册。",
+          "needs_review": false
+        },
+        {
+          "id": "computer-DEMO-0010-2",
+          "sub_no": 2,
+          "type": "multi",
+          "stem": "只看数据行，哪些类别的 B 列数值大于同一行的 C 列数值？",
+          "options": [
+            {
+              "key": "A",
+              "text": "故事书"
+            },
+            {
+              "key": "B",
+              "text": "科普书"
+            },
+            {
+              "key": "C",
+              "text": "绘本"
+            }
+          ],
+          "answer": [
+            "A",
+            "B"
+          ],
+          "explanation": "故事书的 12 大于 9，科普书的 8 大于 6。绘本的借出和归还册数相等。",
+          "needs_review": false
+        },
+        {
+          "id": "computer-DEMO-0010-3",
+          "sub_no": 3,
+          "type": "judge",
+          "stem": "公式 =SUM(B2:B4) 的计算结果为 30。",
+          "options": [
+            {
+              "key": "A",
+              "text": "正确"
+            },
+            {
+              "key": "B",
+              "text": "错误"
+            }
+          ],
+          "answer": [
+            "A"
+          ],
+          "explanation": "B2 到 B4 的三个值依次为 12、8 和 10，相加得到 30。",
+          "needs_review": false
+        }
+      ],
+      "needs_review": false
+    }
+  ]
+}

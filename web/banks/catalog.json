@@ -1,0 +1,27 @@
+[
+  {
+    "id": "math",
+    "name": "数学基础",
+    "file": "math.json"
+  },
+  {
+    "id": "english",
+    "name": "英语基础",
+    "file": "english.json"
+  },
+  {
+    "id": "computer",
+    "name": "计算机基础",
+    "file": "computer.json"
+  },
+  {
+    "id": "C1",
+    "name": "机械台账 · C1",
+    "file": "c1_bank.json"
+  },
+  {
+    "id": "C2",
+    "name": "场地与材料 · C2",
+    "file": "c2_bank.json"
+  }
+]

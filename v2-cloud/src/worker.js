@@ -7,9 +7,77 @@
  */
 
 const SYNC_CODE_RE = /^[A-Za-z0-9_-]{4,32}$/;
-const BANK_RE = /^[A-Za-z0-9_-]{1,16}$/;
-const QID_RE = /^[A-Za-z0-9_-]{1,32}$/;
+const ID_RE = /^[\p{L}\p{N}_.-]{1,80}$/u;
+const STATIC_PATHS = new Set([
+  '/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/sw.js', '/bank-format.js', '/xlsx-reader.js', '/question-bank-template.xlsx',
+]);
 const MAX_STATE_BYTES = 2 * 1024 * 1024;
+
+function validId(value) {
+  return typeof value === 'string' && ID_RE.test(value) && !/^\.+$/.test(value)
+    && value !== 'prototype' && !(value in Object.prototype);
+}
+
+async function readCatalog(request, env) {
+  const catalog = await env.ASSETS.fetch(new Request(new URL('/banks/catalog.json', request.url)));
+  if (!catalog.ok) throw new Error('找不到题库目录');
+  const entries = await catalog.json();
+  if (!Array.isArray(entries)) throw new Error('题库目录应为数组');
+  const result = [];
+  const ids = new Set(), files = new Set();
+  for (const entry of entries) {
+    const { id, name, file } = entry || {};
+    if (!validId(id) || typeof name !== 'string' || !name.trim()
+        || typeof file !== 'string' || !file.endsWith('.json')
+        || file.startsWith('.') || file.toLowerCase() === 'catalog.json'
+        || !validId(file.slice(0, -5)) || ids.has(id) || files.has(file)) continue;
+    ids.add(id);
+    files.add(file);
+    result.push({ id, name, file });
+  }
+  return result;
+}
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function onlyFields(obj, fields) {
+  return isObject(obj) && Object.keys(obj).every(key => fields.includes(key));
+}
+
+function validCount(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+function validAnswer(record) {
+  if (!onlyFields(record, ['chosen', 'correct', 'ts'])) return false;
+  const { chosen = [], correct, ts = 0 } = record;
+  return Array.isArray(chosen) && chosen.length <= 6 && new Set(chosen).size === chosen.length
+    && chosen.every(key => typeof key === 'string' && /^[A-F]$/.test(key))
+    && typeof correct === 'boolean' && validCount(ts);
+}
+
+// The sync API accepts progress only. Bank content stays in the browser.
+function validProgress(state) {
+  if (!onlyFields(state, ['banks', 'settings'])) return false;
+  const { banks, settings = {} } = state;
+  if (!isObject(banks) || !onlyFields(settings, ['autoNext'])
+      || ('autoNext' in settings && typeof settings.autoNext !== 'boolean')) return false;
+  for (const [id, progress] of Object.entries(banks)) {
+    if (!validId(id) || !onlyFields(progress, ['answers', 'wrongs', 'favorites', 'lastSeqPage'])
+        || ('lastSeqPage' in progress && !validCount(progress.lastSeqPage))) return false;
+    const checks = { answers: validAnswer, wrongs: validCount, favorites: value => typeof value === 'boolean' };
+    for (const [field, check] of Object.entries(checks)) {
+      if (!(field in progress)) continue;
+      const records = progress[field];
+      if (!isObject(records) || !Object.entries(records).every(([qid, value]) => validId(qid) && check(value))) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
 
 function corsHeaders(env) {
   const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -151,8 +219,8 @@ export default {
         if (request.method === 'PUT') {
           const body = await readObject(request, env);
           if (body instanceof Response) return body;
-          if (!body.state || typeof body.state !== 'object' || Array.isArray(body.state)) {
-            return jsonResponse({ ok: false, error: '缺少 state 对象' }, 400, env);
+          if (!validProgress(body.state)) {
+            return jsonResponse({ ok: false, error: '请仅提交有效的题库进度及设置' }, 400, env);
           }
           const now = Date.now();
           let stateJson;
@@ -178,9 +246,8 @@ export default {
         const body = await readObject(request, env);
         if (body instanceof Response) return body;
         const { bank, correct: isCorrect } = body;
-        const qid = Number.isInteger(body.qid) ? String(body.qid) : body.qid;
-        if (typeof bank !== 'string' || !BANK_RE.test(bank)
-            || typeof qid !== 'string' || !QID_RE.test(qid) || typeof isCorrect !== 'boolean') {
+        const qid = Number.isSafeInteger(body.qid) ? String(body.qid) : body.qid;
+        if (!validId(bank) || !validId(qid) || typeof isCorrect !== 'boolean') {
           return jsonResponse({ ok: false, error: '无效题库、题号或答题结果' }, 400, env);
         }
         const now = Date.now();
@@ -198,11 +265,13 @@ export default {
       }
 
       if (pathname === '/api/stats/hardest' && request.method === 'GET') {
-        const bank = url.searchParams.get('bank') || 'C2';
-        const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '50', 10) || 50));
-        if (!BANK_RE.test(bank)) {
-          return jsonResponse({ ok: false, error: '无效题库标识' }, 400, env);
+        const banks = url.searchParams.getAll('bank');
+        if (banks.length !== 1 || !validId(banks[0])) {
+          return jsonResponse({ ok: false, error: '请指定一个有效的题库标识' }, 400, env);
         }
+        const [bank] = banks;
+        const rawLimit = url.searchParams.get('limit') || '';
+        const limit = /^-?\d+$/.test(rawLimit) ? Math.min(100, Math.max(1, Number(rawLimit))) : 50;
         const res = await env.DB.prepare(
           `SELECT qid, attempts, wrongs,
                   ROUND(CAST(wrongs AS REAL) / attempts, 4) AS wrong_rate
@@ -219,26 +288,41 @@ export default {
       return jsonResponse({ ok: false, error: '未找到接口' }, 404, env);
     }
 
-    if (pathname.startsWith('/banks/')) {
+    let path;
+    try {
+      path = decodeURIComponent(pathname);
+    } catch {
+      return new Response('Not found', { status: 404 });
+    }
+    if (path.startsWith('/banks/')) {
       if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: corsHeaders(env) });
       }
       if (env.ACCESS_PASSCODE && !checkPasscode(request, env)) {
         return jsonResponse({ ok: false, error: '需要有效的访问口令才能读取题库' }, 401, env);
       }
-      if (env.ASSETS) {
-        const assetResp = await env.ASSETS.fetch(request);
-        const headers = new Headers(assetResp.headers);
-        for (const [key, value] of Object.entries(corsHeaders(env))) headers.set(key, value);
-        headers.set('Cache-Control', env.ACCESS_PASSCODE ? 'private, no-store' : 'public, max-age=300');
-        return new Response(assetResp.body, { status: assetResp.status, headers });
+      if (!env.ASSETS || request.method !== 'GET') return new Response('Not found', { status: 404 });
+      let catalog;
+      try {
+        catalog = await readCatalog(request, env);
+      } catch {
+        return new Response('Not found', { status: 404 });
       }
-      return new Response('Static assets binding not configured', { status: 404 });
+      if (path === '/banks/catalog.json') return jsonResponse(catalog, 200, env);
+      if (!catalog.some(entry => path === '/banks/' + entry.file)) {
+        return new Response('Not found', { status: 404 });
+      }
+      const asset = await env.ASSETS.fetch(new Request(new URL(path, url)));
+      if (!asset.ok) return new Response('Not found', { status: 404 });
+      const headers = new Headers(asset.headers);
+      for (const [key, value] of Object.entries(corsHeaders(env))) headers.set(key, value);
+      headers.set('Cache-Control', 'private, no-store');
+      return new Response(asset.body, { status: asset.status, headers });
     }
 
-    if (env.ASSETS) {
+    if (env.ASSETS && STATIC_PATHS.has(pathname)) {
       return env.ASSETS.fetch(request);
     }
-    return new Response('Static assets binding not configured', { status: 404 });
+    return new Response('Not found', { status: 404 });
   },
 };

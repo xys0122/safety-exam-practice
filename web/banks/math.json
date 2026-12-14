@@ -1,0 +1,368 @@
+{
+  "meta": {
+    "bank": "math",
+    "name": "数学基础",
+    "source": "自编示例题",
+    "version": "演示版 1.0",
+    "directory_total": 10,
+    "counts": {
+      "single": 4,
+      "multi": 2,
+      "judge": 3,
+      "case_groups": 1,
+      "case_empty_groups": 0,
+      "case_subquestions": 3,
+      "case_subquestions_valid": 3,
+      "case_subquestions_placeholder": 0
+    }
+  },
+  "items": [
+    {
+      "id": "math-DEMO-0001",
+      "page_no": 1,
+      "kind": "question",
+      "type": "single",
+      "stem": "计算 24 − 6 ÷ 3 × 2，结果是多少？",
+      "options": [
+        {
+          "key": "A",
+          "text": "12"
+        },
+        {
+          "key": "B",
+          "text": "20"
+        },
+        {
+          "key": "C",
+          "text": "22"
+        },
+        {
+          "key": "D",
+          "text": "23"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "先按从左到右的顺序计算除法和乘法，6 ÷ 3 × 2 = 4。再算减法，24 − 4 = 20。",
+      "needs_review": false
+    },
+    {
+      "id": "math-DEMO-0002",
+      "page_no": 2,
+      "kind": "question",
+      "type": "single",
+      "stem": "把一条彩带的 3/4 用于装饰，其中相当于整条彩带的 1/6 用来扎蝴蝶结。其他装饰用去整条彩带的几分之几？",
+      "options": [
+        {
+          "key": "A",
+          "text": "1/2"
+        },
+        {
+          "key": "B",
+          "text": "2/3"
+        },
+        {
+          "key": "C",
+          "text": "7/12"
+        },
+        {
+          "key": "D",
+          "text": "11/12"
+        }
+      ],
+      "answer": [
+        "C"
+      ],
+      "explanation": "两部分都以整条彩带为单位。通分后相减，3/4 − 1/6 = 9/12 − 2/12 = 7/12。",
+      "needs_review": false
+    },
+    {
+      "id": "math-DEMO-0003",
+      "page_no": 3,
+      "kind": "question",
+      "type": "single",
+      "stem": "一个数的一半加上 7 等于 15。这个数是多少？",
+      "options": [
+        {
+          "key": "A",
+          "text": "4"
+        },
+        {
+          "key": "B",
+          "text": "8"
+        },
+        {
+          "key": "C",
+          "text": "11"
+        },
+        {
+          "key": "D",
+          "text": "16"
+        }
+      ],
+      "answer": [
+        "D"
+      ],
+      "explanation": "这个数的一半是 15 − 7 = 8，原数就是 8 × 2 = 16。",
+      "needs_review": false
+    },
+    {
+      "id": "math-DEMO-0004",
+      "page_no": 4,
+      "kind": "question",
+      "type": "single",
+      "stem": "长方形相框的外框周长为 30 厘米，外框宽 6 厘米。外框围成的长方形面积是多少？",
+      "options": [
+        {
+          "key": "A",
+          "text": "54 平方厘米"
+        },
+        {
+          "key": "B",
+          "text": "72 平方厘米"
+        },
+        {
+          "key": "C",
+          "text": "90 平方厘米"
+        },
+        {
+          "key": "D",
+          "text": "144 平方厘米"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "长与宽的和为 30 ÷ 2 = 15 厘米，长为 15 − 6 = 9 厘米。面积为 9 × 6 = 54 平方厘米。",
+      "needs_review": false
+    },
+    {
+      "id": "math-DEMO-0005",
+      "page_no": 5,
+      "kind": "question",
+      "type": "multi",
+      "stem": "下面哪些数大于 0.5？",
+      "options": [
+        {
+          "key": "A",
+          "text": "3/5"
+        },
+        {
+          "key": "B",
+          "text": "49%"
+        },
+        {
+          "key": "C",
+          "text": "0.51"
+        },
+        {
+          "key": "D",
+          "text": "1/2"
+        },
+        {
+          "key": "E",
+          "text": "0.05"
+        }
+      ],
+      "answer": [
+        "A",
+        "C"
+      ],
+      "explanation": "3/5 = 0.6，0.6 和 0.51 均大于 0.5。49% = 0.49，1/2 恰好等于 0.5。",
+      "needs_review": false
+    },
+    {
+      "id": "math-DEMO-0006",
+      "page_no": 6,
+      "kind": "question",
+      "type": "multi",
+      "stem": "下列哪些整数能同时被 2 和 3 整除？",
+      "options": [
+        {
+          "key": "A",
+          "text": "9"
+        },
+        {
+          "key": "B",
+          "text": "12"
+        },
+        {
+          "key": "C",
+          "text": "16"
+        },
+        {
+          "key": "D",
+          "text": "24"
+        },
+        {
+          "key": "E",
+          "text": "30"
+        }
+      ],
+      "answer": [
+        "B",
+        "D",
+        "E"
+      ],
+      "explanation": "能同时被 2 和 3 整除的整数是 6 的倍数。12、24、30 分别是 6 的 2、4、5 倍。",
+      "needs_review": false
+    },
+    {
+      "id": "math-DEMO-0007",
+      "page_no": 7,
+      "kind": "question",
+      "type": "judge",
+      "stem": "两个长方形只要周长相等，面积就一定相等。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "例如，长和宽为 5 厘米和 1 厘米、4 厘米和 2 厘米的两个长方形，周长都是 12 厘米，面积分别是 5 和 8 平方厘米。",
+      "needs_review": false
+    },
+    {
+      "id": "math-DEMO-0008",
+      "page_no": 8,
+      "kind": "question",
+      "type": "judge",
+      "stem": "把 −3 和 −5 标在数轴上，−3 在 −5 的右边。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "在标准数轴上，越往右数越大。−3 大于 −5，相差 2 个单位。",
+      "needs_review": false
+    },
+    {
+      "id": "math-DEMO-0009",
+      "page_no": 9,
+      "kind": "question",
+      "type": "judge",
+      "stem": "一件商品先涨价 10%，再按涨价后的价格降价 10%，售价会回到原价。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "以原价 100 元为例，涨价后是 110 元，再减去 110 元的 10% 即 11 元，得到 99 元。",
+      "needs_review": false
+    },
+    {
+      "id": "math-DEMO-0010",
+      "page_no": 10,
+      "kind": "case",
+      "type": "case",
+      "background": "班级为读书会准备了 100 元。笔记本每本 8 元，书签每张 3 元。大家买了 7 本笔记本和 8 张书签，没有其他开销，也没有折扣。",
+      "sub_questions": [
+        {
+          "id": "math-DEMO-0010-1",
+          "sub_no": 1,
+          "type": "single",
+          "stem": "买笔记本和书签一共花了多少钱？",
+          "options": [
+            {
+              "key": "A",
+              "text": "80 元"
+            },
+            {
+              "key": "B",
+              "text": "76 元"
+            },
+            {
+              "key": "C",
+              "text": "72 元"
+            },
+            {
+              "key": "D",
+              "text": "96 元"
+            }
+          ],
+          "answer": [
+            "A"
+          ],
+          "explanation": "笔记本共花 7 × 8 = 56 元，书签共花 8 × 3 = 24 元，共计 80 元。",
+          "needs_review": false
+        },
+        {
+          "id": "math-DEMO-0010-2",
+          "sub_no": 2,
+          "type": "multi",
+          "stem": "以下是几个独立的加购方案。只用剩余的钱，哪些方案买得起？",
+          "options": [
+            {
+              "key": "A",
+              "text": "2 本笔记本和 2 张书签"
+            },
+            {
+              "key": "B",
+              "text": "1 本笔记本和 4 张书签"
+            },
+            {
+              "key": "C",
+              "text": "7 张书签"
+            },
+            {
+              "key": "D",
+              "text": "2 本笔记本和 1 张书签"
+            }
+          ],
+          "answer": [
+            "B",
+            "D"
+          ],
+          "explanation": "还剩 20 元。四种方案依次需要 22 元、20 元、21 元和 19 元，其中第二和第四种没有超出余额。",
+          "needs_review": false
+        },
+        {
+          "id": "math-DEMO-0010-3",
+          "sub_no": 3,
+          "type": "judge",
+          "stem": "按最初的购买记录计算，买书签的钱占实际总开销的 30%。",
+          "options": [
+            {
+              "key": "A",
+              "text": "正确"
+            },
+            {
+              "key": "B",
+              "text": "错误"
+            }
+          ],
+          "answer": [
+            "A"
+          ],
+          "explanation": "书签花费 24 元，实际总开销为 80 元。24 ÷ 80 = 0.3，即 30%。",
+          "needs_review": false
+        }
+      ],
+      "needs_review": false
+    }
+  ]
+}

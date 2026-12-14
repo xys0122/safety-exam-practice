@@ -17,8 +17,10 @@ jobs:
           persist-credentials: false
       - name: Check the standalone download
         run: python3 scripts/build_offline.py --check
-      - name: Test the two banks and local HTTP service
+      - name: Test the catalog and local HTTP service
         run: python3 -m unittest discover -s tests -v
+      - name: Test imports and Excel workbooks
+        run: node --test tests/*.test.cjs
       - name: Check JavaScript syntax
         run: |
           node --check web/sw.js
