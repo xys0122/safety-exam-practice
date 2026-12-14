@@ -1,0 +1,17 @@
+{
+  "name": "安全员刷题工具 · 示例版",
+  "short_name": "安全员刷题",
+  "description": "C1/C2 自编示例题，支持分题型练习、错题本、收藏与进度备份。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#1A6B54",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

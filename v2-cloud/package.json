@@ -1,0 +1,14 @@
+{
+  "name": "safety-practice-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check src/worker.js",
+    "dev": "wrangler dev --local",
+    "build": "wrangler deploy --dry-run --config wrangler.example.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  }
+}

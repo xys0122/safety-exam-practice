@@ -1,0 +1,25 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.dev.vars*
+*.key
+*.pem
+*.sqlite*
+*.db*
+*.log
+node_modules/
+.wrangler/
+v2-cloud/wrangler.jsonc
+v2-cloud/wrangler.toml
+local-data/
+private/
+*.zip
+*_bank_export.json
+safety-exam-progress-*.json
+# Keep real banks outside this repository. Only the two example files are tracked.
+/web/banks/*
+!/web/banks/c1_bank.json
+!/web/banks/c2_bank.json

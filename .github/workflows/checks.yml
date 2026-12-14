@@ -1,0 +1,26 @@
+name: Demo checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the standalone download
+        run: python3 scripts/build_offline.py --check
+      - name: Test the two banks and local HTTP service
+        run: python3 -m unittest discover -s tests -v
+      - name: Check JavaScript syntax
+        run: |
+          node --check web/sw.js
+          node --check v2-cloud/src/worker.js
+          python3 -c "from pathlib import Path; print(Path('web/index.html').read_text().split('<script>')[1].split('</script>')[0])" | node --check

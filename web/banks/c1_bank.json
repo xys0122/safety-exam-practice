@@ -1,0 +1,364 @@
+{
+  "meta": {
+    "bank": "C1",
+    "name": "C1 · 机械台账核对（示例）",
+    "source": "自编虚构情境，仅供体验刷题功能",
+    "version": "演示版 1.0",
+    "directory_total": 10,
+    "counts": {
+      "single": 4,
+      "multi": 2,
+      "judge": 3,
+      "case_groups": 1,
+      "case_empty_groups": 0,
+      "case_subquestions": 3,
+      "case_subquestions_valid": 3,
+      "case_subquestions_placeholder": 0
+    }
+  },
+  "items": [
+    {
+      "id": "C1-DEMO-0001",
+      "page_no": 1,
+      "kind": "question",
+      "type": "single",
+      "stem": "档案室原有 18 张设备卡待录入，今天又收到 7 张，录完了 9 张。还有多少张待录入？",
+      "options": [
+        {
+          "key": "A",
+          "text": "14 张"
+        },
+        {
+          "key": "B",
+          "text": "16 张"
+        },
+        {
+          "key": "C",
+          "text": "20 张"
+        },
+        {
+          "key": "D",
+          "text": "25 张"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "待录入的设备卡先增加到 25 张，录完 9 张后还剩 16 张。",
+      "needs_review": false
+    },
+    {
+      "id": "C1-DEMO-0002",
+      "page_no": 2,
+      "kind": "question",
+      "type": "single",
+      "stem": "某批机械的编号从 J-018 连续编到 J-026，首尾都计入。该批共有多少台机械？",
+      "options": [
+        {
+          "key": "A",
+          "text": "7 台"
+        },
+        {
+          "key": "B",
+          "text": "8 台"
+        },
+        {
+          "key": "C",
+          "text": "9 台"
+        },
+        {
+          "key": "D",
+          "text": "10 台"
+        }
+      ],
+      "answer": [
+        "C"
+      ],
+      "explanation": "编号不跳号，数量为 26 − 18 + 1 = 9 台。",
+      "needs_review": false
+    },
+    {
+      "id": "C1-DEMO-0003",
+      "page_no": 3,
+      "kind": "question",
+      "type": "single",
+      "stem": "设备模型展上，甲、乙、丙三组分别展示了 7 台、11 台和 8 台模型。展示最多的一组比展示最少的一组多几台？",
+      "options": [
+        {
+          "key": "A",
+          "text": "4 台"
+        },
+        {
+          "key": "B",
+          "text": "3 台"
+        },
+        {
+          "key": "C",
+          "text": "2 台"
+        },
+        {
+          "key": "D",
+          "text": "1 台"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "乙组最多，甲组最少，相差 11 − 7 = 4 台。",
+      "needs_review": false
+    },
+    {
+      "id": "C1-DEMO-0004",
+      "page_no": 4,
+      "kind": "question",
+      "type": "single",
+      "stem": "每册档案最多放 12 张机械照片。要收好 50 张照片，至少需要几册？",
+      "options": [
+        {
+          "key": "A",
+          "text": "2 册"
+        },
+        {
+          "key": "B",
+          "text": "3 册"
+        },
+        {
+          "key": "C",
+          "text": "4 册"
+        },
+        {
+          "key": "D",
+          "text": "5 册"
+        }
+      ],
+      "answer": [
+        "D"
+      ],
+      "explanation": "4 册只能放下 48 张，剩余 2 张还需要第 5 册。",
+      "needs_review": false
+    },
+    {
+      "id": "C1-DEMO-0005",
+      "page_no": 5,
+      "kind": "question",
+      "type": "multi",
+      "stem": "在设备清单中同时筛选“类别为起重机”和“登记月份为三月”。下列哪些记录会保留？",
+      "options": [
+        {
+          "key": "A",
+          "text": "甲号起重机，三月"
+        },
+        {
+          "key": "B",
+          "text": "乙号挖掘机，三月"
+        },
+        {
+          "key": "C",
+          "text": "丙号起重机，三月"
+        },
+        {
+          "key": "D",
+          "text": "丁号起重机，四月"
+        },
+        {
+          "key": "E",
+          "text": "戊号装载机，二月"
+        }
+      ],
+      "answer": [
+        "A",
+        "C"
+      ],
+      "explanation": "甲号和丙号同时满足两个条件。乙号类别不符，丁号月份不符，戊号两项都不符。",
+      "needs_review": false
+    },
+    {
+      "id": "C1-DEMO-0006",
+      "page_no": 6,
+      "kind": "question",
+      "type": "multi",
+      "stem": "本次展览只接受格式为“大写字母 M、一个短横线、三位数字”的模型编号。哪些编号符合格式？",
+      "options": [
+        {
+          "key": "A",
+          "text": "M-12"
+        },
+        {
+          "key": "B",
+          "text": "M-012"
+        },
+        {
+          "key": "C",
+          "text": "m-123"
+        },
+        {
+          "key": "D",
+          "text": "M-700"
+        },
+        {
+          "key": "E",
+          "text": "M-003"
+        }
+      ],
+      "answer": [
+        "B",
+        "D",
+        "E"
+      ],
+      "explanation": "012、700 和 003 都是三位数字。M-12 少一位数字，m-123 的首字母为小写。",
+      "needs_review": false
+    },
+    {
+      "id": "C1-DEMO-0007",
+      "page_no": 7,
+      "kind": "question",
+      "type": "judge",
+      "stem": "一台设备在周一、周三各登记借出一次。只凭这两条记录，就能确定本周至少借出了两台不同的设备。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "两次登记可以对应同一台设备，借出次数与不同设备的台数需要分别统计。",
+      "needs_review": false
+    },
+    {
+      "id": "C1-DEMO-0008",
+      "page_no": 8,
+      "kind": "question",
+      "type": "judge",
+      "stem": "机械图册共 80 页，已核对 60 页，核对进度为 75%。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "60 ÷ 80 = 0.75，即 75%。",
+      "needs_review": false
+    },
+    {
+      "id": "C1-DEMO-0009",
+      "page_no": 9,
+      "kind": "question",
+      "type": "judge",
+      "stem": "一份设备清单原有 25 行数据。只按名称重新排序，不增删任何记录，排序后仍有 25 行数据。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "排序只改变行的顺序，原有记录都还在。",
+      "needs_review": false
+    },
+    {
+      "id": "C1-DEMO-0010",
+      "page_no": 10,
+      "kind": "case",
+      "type": "case",
+      "background": "展厅向三个小组出借机械模型。上午，甲组借走 6 台，乙组借走 4 台，丙组借走 5 台。下午，甲组归还 2 台，乙组全部归还，丙组归还 1 台。当天没有其他借还记录。",
+      "sub_questions": [
+        {
+          "id": "C1-DEMO-0010-1",
+          "sub_no": 1,
+          "type": "single",
+          "stem": "上午三组一共借走多少台模型？",
+          "options": [
+            {
+              "key": "A",
+              "text": "10 台"
+            },
+            {
+              "key": "B",
+              "text": "13 台"
+            },
+            {
+              "key": "C",
+              "text": "15 台"
+            },
+            {
+              "key": "D",
+              "text": "16 台"
+            }
+          ],
+          "answer": [
+            "C"
+          ],
+          "explanation": "把三组上午的借出数相加，6 + 4 + 5 = 15 台。",
+          "needs_review": false
+        },
+        {
+          "id": "C1-DEMO-0010-2",
+          "sub_no": 2,
+          "type": "multi",
+          "stem": "当天结束时，哪些组仍有模型未归还？",
+          "options": [
+            {
+              "key": "A",
+              "text": "甲组"
+            },
+            {
+              "key": "B",
+              "text": "乙组"
+            },
+            {
+              "key": "C",
+              "text": "丙组"
+            }
+          ],
+          "answer": [
+            "A",
+            "C"
+          ],
+          "explanation": "甲组还留有 6 − 2 = 4 台，丙组还留有 5 − 1 = 4 台，乙组已全部归还。",
+          "needs_review": false
+        },
+        {
+          "id": "C1-DEMO-0010-3",
+          "sub_no": 3,
+          "type": "judge",
+          "stem": "当天归还的模型数比尚未归还的模型数多 1 台。",
+          "options": [
+            {
+              "key": "A",
+              "text": "正确"
+            },
+            {
+              "key": "B",
+              "text": "错误"
+            }
+          ],
+          "answer": [
+            "B"
+          ],
+          "explanation": "已归还 2 + 4 + 1 = 7 台，尚未归还 15 − 7 = 8 台，已归还的反而少 1 台。",
+          "needs_review": false
+        }
+      ],
+      "needs_review": false
+    }
+  ]
+}

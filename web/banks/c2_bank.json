@@ -1,0 +1,364 @@
+{
+  "meta": {
+    "bank": "C2",
+    "name": "C2 · 场地与材料记录（示例）",
+    "source": "自编虚构情境，仅供体验刷题功能",
+    "version": "演示版 1.0",
+    "directory_total": 10,
+    "counts": {
+      "single": 4,
+      "multi": 2,
+      "judge": 3,
+      "case_groups": 1,
+      "case_empty_groups": 0,
+      "case_subquestions": 3,
+      "case_subquestions_valid": 3,
+      "case_subquestions_placeholder": 0
+    }
+  },
+  "items": [
+    {
+      "id": "C2-DEMO-0001",
+      "page_no": 1,
+      "kind": "question",
+      "type": "single",
+      "stem": "模型工坊收到 6 箱样砖，每箱 8 块。取出 5 块放到展示架上，箱内一共还剩多少块？",
+      "options": [
+        {
+          "key": "A",
+          "text": "38 块"
+        },
+        {
+          "key": "B",
+          "text": "43 块"
+        },
+        {
+          "key": "C",
+          "text": "48 块"
+        },
+        {
+          "key": "D",
+          "text": "53 块"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "共收到 6 × 8 = 48 块，取出 5 块后，箱内还剩 43 块。",
+      "needs_review": false
+    },
+    {
+      "id": "C2-DEMO-0002",
+      "page_no": 2,
+      "kind": "question",
+      "type": "single",
+      "stem": "展板上有一块长 9 厘米、宽 4 厘米的长方形色块，代表场地内的花圃。色块的面积是多少？",
+      "options": [
+        {
+          "key": "A",
+          "text": "13 平方厘米"
+        },
+        {
+          "key": "B",
+          "text": "18 平方厘米"
+        },
+        {
+          "key": "C",
+          "text": "26 平方厘米"
+        },
+        {
+          "key": "D",
+          "text": "36 平方厘米"
+        }
+      ],
+      "answer": [
+        "D"
+      ],
+      "explanation": "长方形面积等于长乘宽，9 × 4 = 36 平方厘米。",
+      "needs_review": false
+    },
+    {
+      "id": "C2-DEMO-0003",
+      "page_no": 3,
+      "kind": "question",
+      "type": "single",
+      "stem": "三个材料区分别存有 14 盒、8 盒、11 盒色卡。若将色卡平均分给三个小组，每组能分到多少盒？",
+      "options": [
+        {
+          "key": "A",
+          "text": "8 盒"
+        },
+        {
+          "key": "B",
+          "text": "10 盒"
+        },
+        {
+          "key": "C",
+          "text": "11 盒"
+        },
+        {
+          "key": "D",
+          "text": "14 盒"
+        }
+      ],
+      "answer": [
+        "C"
+      ],
+      "explanation": "共 14 + 8 + 11 = 33 盒，平均分成三份，每份 11 盒。",
+      "needs_review": false
+    },
+    {
+      "id": "C2-DEMO-0004",
+      "page_no": 4,
+      "kind": "question",
+      "type": "single",
+      "stem": "场地模型的比例尺为 1∶100，模型上的一条小路长 16 厘米。它代表的小路实际有多长？",
+      "options": [
+        {
+          "key": "A",
+          "text": "16 米"
+        },
+        {
+          "key": "B",
+          "text": "1.6 米"
+        },
+        {
+          "key": "C",
+          "text": "160 米"
+        },
+        {
+          "key": "D",
+          "text": "1600 米"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "16 厘米乘以 100 得到 1600 厘米，换算为 16 米。",
+      "needs_review": false
+    },
+    {
+      "id": "C2-DEMO-0005",
+      "page_no": 5,
+      "kind": "question",
+      "type": "multi",
+      "stem": "展台需要恰好 24 块样板。以下哪些取法可以凑够 24 块且没有多余？",
+      "options": [
+        {
+          "key": "A",
+          "text": "3 盒，每盒 8 块"
+        },
+        {
+          "key": "B",
+          "text": "4 盒，每盒 5 块"
+        },
+        {
+          "key": "C",
+          "text": "2 盒，每盒 12 块"
+        },
+        {
+          "key": "D",
+          "text": "5 盒，每盒 6 块"
+        },
+        {
+          "key": "E",
+          "text": "6 盒，每盒 3 块"
+        }
+      ],
+      "answer": [
+        "A",
+        "C"
+      ],
+      "explanation": "3 × 8 和 2 × 12 都等于 24。其他三种取法分别得到 20、30 和 18 块。",
+      "needs_review": false
+    },
+    {
+      "id": "C2-DEMO-0006",
+      "page_no": 6,
+      "kind": "question",
+      "type": "multi",
+      "stem": "场地分区清单记录了东区 9 张图、西区 12 张图、南区 9 张图、北区 6 张图。以下哪些说法成立？",
+      "options": [
+        {
+          "key": "A",
+          "text": "北区图纸最多"
+        },
+        {
+          "key": "B",
+          "text": "东区与南区图纸一样多"
+        },
+        {
+          "key": "C",
+          "text": "四个区合计有 36 张图"
+        },
+        {
+          "key": "D",
+          "text": "西区比北区多 3 张图"
+        },
+        {
+          "key": "E",
+          "text": "西区的图纸数是北区的两倍"
+        }
+      ],
+      "answer": [
+        "B",
+        "C",
+        "E"
+      ],
+      "explanation": "东区和南区各有 9 张。四区合计 9 + 12 + 9 + 6 = 36 张。西区最多，数量是北区的两倍，比北区多 6 张。",
+      "needs_review": false
+    },
+    {
+      "id": "C2-DEMO-0007",
+      "page_no": 7,
+      "kind": "question",
+      "type": "judge",
+      "stem": "某场地模型分成 8 个面积相同的区块，其中 2 块涂成绿色。绿色部分占总面积的四分之一。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "两块占八块的 2/8，约分后为 1/4。",
+      "needs_review": false
+    },
+    {
+      "id": "C2-DEMO-0008",
+      "page_no": 8,
+      "kind": "question",
+      "type": "judge",
+      "stem": "记录表中，周一收到 10 份材料样本，周二收到 15 份。周二比周一增加了 5%。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "增加量为 5 份，按周一的 10 份计算，增加比例为 5 ÷ 10 = 50%。",
+      "needs_review": false
+    },
+    {
+      "id": "C2-DEMO-0009",
+      "page_no": 9,
+      "kind": "question",
+      "type": "judge",
+      "stem": "将 1.2 米长的模型道路画在图纸上，若图上每厘米代表 10 厘米，则道路在图上应长 12 厘米。",
+      "options": [
+        {
+          "key": "A",
+          "text": "正确"
+        },
+        {
+          "key": "B",
+          "text": "错误"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "1.2 米等于 120 厘米，120 ÷ 10 = 12 厘米。",
+      "needs_review": false
+    },
+    {
+      "id": "C2-DEMO-0010",
+      "page_no": 10,
+      "kind": "case",
+      "type": "case",
+      "background": "布展前，样品柜里有灰色样板 20 块、白色样板 15 块、蓝色样板 10 块。东展台拿走灰色 8 块和白色 5 块，西展台拿走灰色 2 块和蓝色 6 块。此后没有其他取放。",
+      "sub_questions": [
+        {
+          "id": "C2-DEMO-0010-1",
+          "sub_no": 1,
+          "type": "single",
+          "stem": "两个展台一共从样品柜里取走了多少块样板？",
+          "options": [
+            {
+              "key": "A",
+              "text": "21 块"
+            },
+            {
+              "key": "B",
+              "text": "20 块"
+            },
+            {
+              "key": "C",
+              "text": "19 块"
+            },
+            {
+              "key": "D",
+              "text": "18 块"
+            }
+          ],
+          "answer": [
+            "A"
+          ],
+          "explanation": "东展台取了 8 + 5 = 13 块，西展台取了 2 + 6 = 8 块，合计 21 块。",
+          "needs_review": false
+        },
+        {
+          "id": "C2-DEMO-0010-2",
+          "sub_no": 2,
+          "type": "multi",
+          "stem": "布展后，样品柜里哪些颜色的样板恰好还剩 10 块？",
+          "options": [
+            {
+              "key": "A",
+              "text": "蓝色"
+            },
+            {
+              "key": "B",
+              "text": "灰色"
+            },
+            {
+              "key": "C",
+              "text": "白色"
+            }
+          ],
+          "answer": [
+            "B",
+            "C"
+          ],
+          "explanation": "灰色剩 20 − 8 − 2 = 10 块，白色剩 15 − 5 = 10 块，蓝色剩 10 − 6 = 4 块。",
+          "needs_review": false
+        },
+        {
+          "id": "C2-DEMO-0010-3",
+          "sub_no": 3,
+          "type": "judge",
+          "stem": "布展后，样品柜里剩下的蓝色样板占柜内剩余样板总数的六分之一。",
+          "options": [
+            {
+              "key": "A",
+              "text": "正确"
+            },
+            {
+              "key": "B",
+              "text": "错误"
+            }
+          ],
+          "answer": [
+            "A"
+          ],
+          "explanation": "柜里还剩 10 + 10 + 4 = 24 块，其中蓝色有 4 块，4/24 等于 1/6。",
+          "needs_review": false
+        }
+      ],
+      "needs_review": false
+    }
+  ]
+}
