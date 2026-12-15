@@ -1017,6 +1017,25 @@
       gap: 8px;
     }
 
+    /* Compare without committing a backup to local storage. */
+    #restoreFile, #restoreError, .restore-card { overflow-wrap: anywhere; }
+    #restoreFile { font-size: .85rem; color: var(--ink-secondary); margin-bottom: 12px; }
+    .restore-card { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; padding: 12px; }
+    .restore-card h4 { margin: 0 0 6px; font-size: .95rem; }
+    .restore-card table { width: 100%; font-size: .82rem; border-collapse: collapse; }
+    .restore-card th { font-weight: 500; color: var(--ink-secondary); }
+    .restore-card th, .restore-card td { text-align: right; padding: 3px 0; }
+    .restore-card th:first-child { text-align: left; }
+    .restore-card thead { border-bottom: 1px solid var(--border); }
+    .restore-card .conflict, #restoreError { color: var(--err); font-size: .84rem; margin-top: 6px; }
+    .restore-help { font-size: .84rem; margin: 10px 0; color: var(--ink-secondary); }
+    .restore-actions { border-top: 1px solid var(--border); padding: 12px; justify-content: flex-end; }
+    #replaceProgress { color: var(--err); }
+    @media (max-width: 450px) {
+      .restore-actions { padding: 10px; }
+      .restore-actions button { padding: 0 10px; flex: 1; font-size: .84rem; }
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1233,6 +1252,27 @@
     </div>
   </dialog>
 
+  <dialog id="dlgRestore" aria-labelledby="restoreTitle">
+    <div class="dlg-wrap">
+      <div class="dlg-head">
+        <h3 id="restoreTitle">核对学习记录</h3>
+        <button type="button" class="icon-btn" id="cancelRestore" autofocus>取消</button>
+      </div>
+      <div class="dlg-body">
+        <div id="restoreFile"></div>
+        <div id="restoreRows" class="tabular"></div>
+        <p class="restore-help"><strong>合并记录</strong> 会保留两边的收藏。同一道题取较新的作答，时间相同保留本机作答。答错次数和练习位置取较大值。</p>
+        <p class="restore-help"><strong>覆盖记录</strong> 会用备份替换上面这些题库的本机记录，未列出的题库保持不变。</p>
+        <div class="field-help">本次恢复只保存在当前浏览器。若已开启自动同步，之后继续答题仍会自动上传。</div>
+        <div id="restoreError" role="alert"></div>
+      </div>
+      <div class="btn-row restore-actions">
+        <button type="button" id="replaceProgress" class="btn-secondary">覆盖记录</button>
+        <button type="button" id="mergeProgress" class="btn-primary">合并记录</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Settings & Bank Management Dialog -->
   <dialog id="dlgSettings">
     <div class="dlg-wrap">
@@ -1432,7 +1472,7 @@
     }
 
     // Never copy unknown fields from backups into a later sync request.
-    function readProgress(banks) {
+    function readProgress(banks, { fromFile = false } = {}) {
       const object = v => v && typeof v === 'object' && !Array.isArray(v);
       if (!object(banks)) throw new Error('缺少题库学习记录');
       const result = Object.create(null);
@@ -1447,27 +1487,79 @@
               if (!object(value) || !Array.isArray(value.chosen) ||
                   new Set(value.chosen).size !== value.chosen.length || !value.chosen.every(c => typeof c === 'string' && /^[A-F]$/.test(c)) ||
                   typeof value.correct !== 'boolean') throw new Error('答题记录无效');
-              record.answers[qid] = { chosen: value.chosen, correct: value.correct,
-                ts: Number.isSafeInteger(value.ts) && value.ts >= 0 ? value.ts : 0 };
+              // Older backups can omit timestamps and page numbers. Reject malformed
+              // values in files before offering to replace the user's own records.
+              const validTime = Number.isSafeInteger(value.ts) && value.ts >= 0;
+              if (fromFile && value.ts !== undefined && !validTime) throw new Error('作答时间无效');
+              record.answers[qid] = { chosen: value.chosen, correct: value.correct, ts: validTime ? value.ts : 0 };
             } else if (key === 'wrongs') {
               if (!Number.isSafeInteger(value) || value < 0) throw new Error('错题次数无效');
               if (value) record.wrongs[qid] = value;
-            } else if (value === true) record.favorites[qid] = true;
+            } else {
+              if (fromFile && typeof value !== 'boolean') throw new Error('收藏记录无效');
+              if (value === true) record.favorites[qid] = true;
+            }
           }
         }
-        if (Number.isSafeInteger(state.lastSeqPage) && state.lastSeqPage > 0) record.lastSeqPage = state.lastSeqPage;
+        if (Number.isSafeInteger(state.lastSeqPage) && state.lastSeqPage > 0) {
+          record.lastSeqPage = state.lastSeqPage;
+        } else if (fromFile && state.lastSeqPage !== undefined) {
+          throw new Error('练习位置无效');
+        }
         result[id] = record;
       }
       return result;
     }
 
-    function restoreProgress(banks, merge) {
+    function progressCounts(record) {
+      return {
+        answers: Object.keys(record.answers).length,
+        wrongs: Object.keys(record.wrongs).length,
+        favorites: Object.keys(record.favorites).length,
+        page: record.lastSeqPage,
+      };
+    }
+
+    // Both inputs have been validated. Build both outcomes without changing
+    // live progress or losing banks which are absent from the backup.
+    function planRestore(localBanks, incomingBanks) {
+      const merged = { ...localBanks };
+      const replaced = { ...localBanks, ...incomingBanks };
+      const rows = [];
+      for (const [id, incoming] of Object.entries(incomingBanks)) {
+        const local = localBanks[id] || defaultBankState();
+        let conflicts = 0;
+        const answers = { ...local.answers };
+        for (const [qid, answer] of Object.entries(incoming.answers)) {
+          const saved = local.answers[qid];
+          if (saved && (saved.correct !== answer.correct ||
+              [...saved.chosen].sort().join('') !== [...answer.chosen].sort().join(''))) {
+            conflicts++;
+          }
+          if (!saved || answer.ts > saved.ts) answers[qid] = answer;
+        }
+        const wrongs = { ...local.wrongs };
+        for (const [qid, count] of Object.entries(incoming.wrongs)) {
+          wrongs[qid] = Math.max(wrongs[qid] || 0, count);
+        }
+        merged[id] = {
+          answers, wrongs,
+          favorites: { ...local.favorites, ...incoming.favorites },
+          lastSeqPage: Math.max(local.lastSeqPage, incoming.lastSeqPage),
+        };
+        rows.push({id, local: progressCounts(local), incoming: progressCounts(incoming), conflicts});
+      }
+      if (!rows.length) throw new Error('未找到可导入的学习记录');
+      return {merged, replaced, rows};
+    }
+
+    function mergeCloudProgress(banks) {
       // Keep progress for banks that have not been imported on this device yet.
       const incoming = readProgress(banks);
       if (!Object.keys(incoming).length) throw new Error('未找到可导入的学习记录');
       for (const [id, record] of Object.entries(incoming)) {
         const local = app.state.banks[id];
-        if (merge && local) {
+        if (local) {
           for (const key of ['answers', 'wrongs', 'favorites']) {
             record[key] = { ...local[key], ...record[key] };
           }
@@ -1476,10 +1568,20 @@
       }
     }
 
+    // A second tab may have saved new answers even before the preview opened.
+    let lastStoredState;
+
+    function persistState(state) {
+      const value = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, value);
+      lastStoredState = value;
+    }
+
     function loadAppState() {
       let saved = {};
       try {
-        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+        lastStoredState = localStorage.getItem(STORAGE_KEY);
+        saved = JSON.parse(lastStoredState || '{}') || {};
         saved.banks = readProgress(saved.banks ?? {});
       } catch {
         notifyStorage('未能读取浏览器学习记录，可通过备份文件恢复。');
@@ -1512,7 +1614,13 @@
 
     function saveState(triggerSync = true) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(app.state));
+        // A pending sync can finish while a restore is being previewed.
+        if (localStorage.getItem(STORAGE_KEY) !== lastStoredState) {
+          clearTimeout(app.syncTimer);
+          notifyStorage('其他页面已更改记录，本页进度未保存。请先导出本页记录，刷新后再合并。');
+          return;
+        }
+        persistState(app.state);
       } catch (_) { notifyStorage('浏览器未能保存学习进度，请在关闭前导出学习记录。'); }
       if (!app.state.settings.autoSync) clearTimeout(app.syncTimer);
       if (triggerSync && app.state.settings.autoSync && app.cloud.available && app.state.settings.syncCode) {
@@ -1856,6 +1964,13 @@
       const dot = document.getElementById('syncDot');
       dot.className = 'sync-dot syncing';
       try {
+        // Another tab may have restored progress after this upload was queued.
+        if (localStorage.getItem(STORAGE_KEY) !== lastStoredState) {
+          const message = '其他页面已更改记录，已停止上传。请先导出本页记录，刷新后再合并。';
+          notifyStorage(message);
+          if (!silent) toast(message);
+          return;
+        }
         const payload = {
           banks: app.state.banks,
           settings: { autoNext: app.state.settings.autoNext },
@@ -1876,26 +1991,30 @@
       }
     }
 
+    let pullToken = 0;
     async function cloudPull() {
       const code = (app.state.settings.syncCode || '').trim();
       if (!code) {
         toast('请先填写同步码');
         return;
       }
+      const token = ++pullToken;
+      const current = () => token === pullToken && code === app.state.settings.syncCode.trim();
       try {
         const res = await apiFetch(`/api/sync/${encodeURIComponent(code)}`);
+        if (!current()) return;
         if (!res.found || !res.state) {
           toast('未找到该同步码的备份记录');
           return;
         }
-        restoreProgress(res.state.banks, true);
+        mergeCloudProgress(res.state.banks);
         app.state.settings.lastSyncAt = res.updated_at || Date.now();
         saveState(false);
         updateSyncHint();
         renderCurrentView();
         toast('已拉取并合并进度');
       } catch (e) {
-        toast('拉取失败：' + e.message);
+        if (current()) toast('拉取失败：' + e.message);
       }
     }
 
@@ -2245,7 +2364,7 @@
       }
       bstate.answers[q.id] = rec;
       if (!correct) {
-        bstate.wrongs[q.id] = (bstate.wrongs[q.id] || 0) + 1;
+        bstate.wrongs[q.id] = Math.min(Number.MAX_SAFE_INTEGER, (bstate.wrongs[q.id] || 0) + 1);
       }
       saveState(true);
       reportStatEvent(q.id, correct);
@@ -2809,6 +2928,87 @@
     });
 
     // Progress Export / Import
+    const restoreDialog = document.getElementById('dlgRestore');
+    const syncDialog = document.getElementById('dlgSync');
+    let pendingRestore = null;
+    let restoreFileToken = 0;
+    syncDialog.addEventListener('close', () => { restoreFileToken++; });
+
+    function restoreRow(row) {
+      const bank = app.custom.get(row.id) || app.catalog.get(row.id);
+      const title = bank ? bank.name : row.id + '（题库尚未导入）';
+      const columns = ['已答', '错题', '收藏', '位置'];
+      const line = (name, value) => el('tr', {}, [
+        el('th', {scope:'row', text:name}),
+        ...[value.answers, value.wrongs, value.favorites, value.page].map(n => el('td', {text:n})),
+      ]);
+      const table = el('table', {'aria-label':title}, [
+        el('thead', {}, [el('tr', {}, ['来源', ...columns].map(text => el('th', {scope:'col', text})))]),
+        el('tbody', {}, [line('本机', row.local), line('备份', row.incoming)]),
+      ]);
+      return el('section', {class:'restore-card'}, [
+        el('h4', {text:title}), table,
+        row.conflicts ? el('div', {class:'conflict', text:row.conflicts + ' 道题的作答不同'}) : null,
+      ]);
+    }
+
+    function previewRestore(file, data) {
+      if (data?.format != null && !['practice-progress-v2', 'js-safety-progress-v1'].includes(data.format)) {
+        throw new Error('无法识别的学习记录格式');
+      }
+      if (localStorage.getItem(STORAGE_KEY) !== lastStoredState) {
+        throw new Error('其他页面已更改学习记录，请刷新页面后重新导入。');
+      }
+      const plan = planRestore(app.state.banks, readProgress(data?.banks, { fromFile: true }));
+      const date = new Date(data.exported_at);
+      const time = data.exported_at && Number.isFinite(date.getTime()) ? ' · ' + date.toLocaleString() : '';
+      document.getElementById('restoreFile').textContent = file.name + time + ' · ' + plan.rows.length + ' 套题库';
+      document.getElementById('restoreRows').replaceChildren(...plan.rows.map(restoreRow));
+      document.getElementById('restoreError').textContent = '';
+      pendingRestore = { plan, before: JSON.stringify(app.state.banks) };
+      restoreDialog.showModal();
+      restoreDialog.querySelector('.dlg-body').scrollTop = 0;
+    }
+
+    function applyRestore(replace) {
+      if (!pendingRestore) return;
+      const {plan, before} = pendingRestore;
+      if (replace && !confirm('确定覆盖这 ' + plan.rows.length + ' 套题库的记录吗？仅在本机的作答、错题和收藏将丢失。')) return;
+      const error = document.getElementById('restoreError');
+      const next = {...app.state, banks: replace ? plan.replaced : plan.merged};
+      try {
+        if (JSON.stringify(app.state.banks) !== before || localStorage.getItem(STORAGE_KEY) !== lastStoredState) {
+          error.textContent = '预览期间学习记录已变化，请取消并刷新页面，再重新导入。';
+          error.scrollIntoView({block:'nearest'});
+          return;
+        }
+        // Commit to storage first. A quota error must leave the running session intact.
+        persistState(next);
+      } catch {
+        error.textContent = '浏览器无法保存，原记录保持不变。请检查存储空间。';
+        error.scrollIntoView({block:'nearest'});
+        return;
+      }
+      // Ignore a pull started before the user confirmed this restore.
+      pullToken++;
+      clearTimeout(app.syncTimer);
+      app.syncTimer = null;
+      app.state = next;
+      restoreDialog.close();
+      syncDialog.close();
+      // Rendering an old sequential session here would change the restored page.
+      renderHome();
+      toast(replace ? '已用备份覆盖所列题库的记录' : '已合并学习记录');
+    }
+
+    document.getElementById('mergeProgress').onclick = () => applyRestore(false);
+    document.getElementById('replaceProgress').onclick = () => applyRestore(true);
+    document.getElementById('cancelRestore').onclick = () => restoreDialog.close();
+    restoreDialog.addEventListener('close', () => {
+      pendingRestore = null;
+      document.getElementById('restoreRows').replaceChildren();
+    });
+
     document.getElementById('btnExportProgress').addEventListener('click', () => {
       const stamp = new Date().toISOString().slice(0, 10);
       downloadJson(`practice-progress-${stamp}.json`, {
@@ -2823,17 +3023,17 @@
       document.getElementById('fileImportProgress').click();
     });
     document.getElementById('fileImportProgress').addEventListener('change', async (e) => {
+      const token = ++restoreFileToken;
       const file = e.target.files?.[0];
       e.target.value = '';
       if (!file) return;
+      const current = () => token === restoreFileToken && syncDialog.open && !restoreDialog.open;
       try {
-        const data = JSON.parse(await file.text());
-        restoreProgress(data?.banks, false);
-        saveState(true);
-        renderCurrentView();
-        toast('学习记录导入成功');
+        const contents = await file.text();
+        if (current()) previewRestore(file, JSON.parse(contents.replace(/^\uFEFF/, '')));
       } catch (err) {
-        toast('导入失败：' + err.message);
+        if (!current()) return;
+        toast(err instanceof SyntaxError ? '导入失败，请选择有效的 JSON 文件' : '导入失败：' + err.message);
       }
     });
 
