@@ -2,6 +2,7 @@
   "name": "practice-bank-demo",
   "version": "1.0.0",
   "private": true,
+  "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
     "test": "node --check src/worker.js",

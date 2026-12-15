@@ -1,5 +1,6 @@
 import json
 import unittest
+from html import unescape
 
 from scripts.build_offline import OUTPUT, read_banks, render
 
@@ -45,6 +46,8 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(OUTPUT.read_text(encoding='utf-8'), html)
         self.assertNotIn('EMBEDDED_BANK_SLOT', html)
         self.assertNotIn('<script src=', html)
+        license_text = html.split('<pre id="licenseText">', 1)[1].split('</pre>', 1)[0]
+        self.assertEqual(unescape(license_text), (OUTPUT.parent / 'LICENSE').read_text(encoding='utf-8'))
         marker = 'id="embedded-catalog">'
         embedded = json.loads(html.split(marker, 1)[1].split('</script>', 1)[0])
         self.assertEqual(embedded, read_banks())
