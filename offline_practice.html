@@ -1909,7 +1909,7 @@
     }
 
     // Never copy unknown fields from backups into a later sync request.
-    function readProgress(banks) {
+    function readProgress(banks, { fromFile = false } = {}) {
       const object = v => v && typeof v === 'object' && !Array.isArray(v);
       if (!object(banks)) throw new Error('缺少题库学习记录');
       const result = Object.create(null);
@@ -1924,15 +1924,25 @@
               if (!object(value) || !Array.isArray(value.chosen) ||
                   new Set(value.chosen).size !== value.chosen.length || !value.chosen.every(c => typeof c === 'string' && /^[A-F]$/.test(c)) ||
                   typeof value.correct !== 'boolean') throw new Error('答题记录无效');
-              record.answers[qid] = { chosen: value.chosen, correct: value.correct,
-                ts: Number.isSafeInteger(value.ts) && value.ts >= 0 ? value.ts : 0 };
+              // Older backups can omit timestamps and page numbers. Reject malformed
+              // values in files before offering to replace the user's own records.
+              const validTime = Number.isSafeInteger(value.ts) && value.ts >= 0;
+              if (fromFile && value.ts !== undefined && !validTime) throw new Error('作答时间无效');
+              record.answers[qid] = { chosen: value.chosen, correct: value.correct, ts: validTime ? value.ts : 0 };
             } else if (key === 'wrongs') {
               if (!Number.isSafeInteger(value) || value < 0) throw new Error('错题次数无效');
               if (value) record.wrongs[qid] = value;
-            } else if (value === true) record.favorites[qid] = true;
+            } else {
+              if (fromFile && typeof value !== 'boolean') throw new Error('收藏记录无效');
+              if (value === true) record.favorites[qid] = true;
+            }
           }
         }
-        if (Number.isSafeInteger(state.lastSeqPage) && state.lastSeqPage > 0) record.lastSeqPage = state.lastSeqPage;
+        if (Number.isSafeInteger(state.lastSeqPage) && state.lastSeqPage > 0) {
+          record.lastSeqPage = state.lastSeqPage;
+        } else if (fromFile && state.lastSeqPage !== undefined) {
+          throw new Error('练习位置无效');
+        }
         result[id] = record;
       }
       return result;
@@ -2391,6 +2401,13 @@
       const dot = document.getElementById('syncDot');
       dot.className = 'sync-dot syncing';
       try {
+        // Another tab may have restored progress after this upload was queued.
+        if (localStorage.getItem(STORAGE_KEY) !== lastStoredState) {
+          const message = '其他页面已更改记录，已停止上传。请先导出本页记录，刷新后再合并。';
+          notifyStorage(message);
+          if (!silent) toast(message);
+          return;
+        }
         const payload = {
           banks: app.state.banks,
           settings: { autoNext: app.state.settings.autoNext },
@@ -2784,7 +2801,7 @@
       }
       bstate.answers[q.id] = rec;
       if (!correct) {
-        bstate.wrongs[q.id] = (bstate.wrongs[q.id] || 0) + 1;
+        bstate.wrongs[q.id] = Math.min(Number.MAX_SAFE_INTEGER, (bstate.wrongs[q.id] || 0) + 1);
       }
       saveState(true);
       reportStatEvent(q.id, correct);
@@ -3379,7 +3396,7 @@
       if (localStorage.getItem(STORAGE_KEY) !== lastStoredState) {
         throw new Error('其他页面已更改学习记录，请刷新页面后重新导入。');
       }
-      const plan = planRestore(app.state.banks, readProgress(data?.banks));
+      const plan = planRestore(app.state.banks, readProgress(data?.banks, { fromFile: true }));
       const date = new Date(data.exported_at);
       const time = data.exported_at && Number.isFinite(date.getTime()) ? ' · ' + date.toLocaleString() : '';
       document.getElementById('restoreFile').textContent = file.name + time + ' · ' + plan.rows.length + ' 套题库';

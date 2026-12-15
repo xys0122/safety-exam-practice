@@ -19,8 +19,10 @@ const source = [
   "'use strict';",
   section('function defaultBankState(', 'let toastTimer'),
   section('async function cloudPush(', 'function updateSyncHint('),
+  section('function gradeAndRecord(', 'function goNextQuestionOrSub('),
+  section("document.getElementById('btnCloudPush').addEventListener", "document.getElementById('btnCloudPull').addEventListener"),
   section('// Progress Export / Import', '// Settings toggles'),
-  '({app, previewRestore, cloudPull, saveState})',
+  '({app, previewRestore, cloudPull, saveState, gradeAndRecord})',
 ].join('\n');
 
 function backup(choice) {
@@ -50,16 +52,46 @@ function page() {
     setItem(key, value) { this.value = value; },
   };
   const remote = deferred();
+  const uploads = [];
   const flow = vm.runInNewContext(source, {
     BankFormat, document: { getElementById: get }, el: noop, localStorage: storage, STORAGE_KEY: 'test',
-    apiFetch: () => remote.promise, confirm: () => true, clearTimeout, toast: noop,
-    renderHome: noop, renderCurrentView: noop, updateSyncHint: noop,
+    apiFetch: async (path, options) => {
+      if (options?.method !== 'PUT') return remote.promise;
+      uploads.push(JSON.parse(options.body).state.banks);
+      return { updated_at: 42 };
+    },
+    confirm: () => true, setTimeout: fn => fn, clearTimeout: noop, toast: noop,
+    renderHome: noop, renderCurrentView: noop, updateSyncHint: noop, updateTopbar: noop,
+    activeBankState: () => flow.app.state.banks.math, reportStatEvent: noop, renderPractice: noop,
   });
   const choose = (name, text) => get('fileImportProgress').onchange({
     target: { files: [{ name, text: () => text }] },
   });
-  return { ...flow, get, storage, remote, choose };
+  return { ...flow, get, storage, remote, choose, uploads };
 }
+
+test('另一标签页恢复记录后，先前排队的自动上传不能覆盖云端进度', () => {
+  const { app, storage, saveState, uploads, get } = page();
+  app.cloud.available = true;
+  app.state.settings.autoSync = true;
+  saveState();
+  storage.value = JSON.stringify({ ...app.state, ...backup('B') });
+  app.syncTimer();
+  assert.deepEqual(uploads, []);
+  assert.match(get('storageNotice').textContent, /上传/);
+});
+
+test('手动上传能发送当前记录，但在另一页面恢复后会停止', async () => {
+  const { app, storage, uploads, get } = page();
+  get('inputSyncCode').value = app.state.settings.syncCode;
+  get('btnCloudPush').onclick();
+  await Promise.resolve();
+  assert.deepEqual(uploads, [backup('A').banks]);
+  storage.value = JSON.stringify({ ...app.state, ...backup('B') });
+  get('btnCloudPush').onclick();
+  assert.equal(uploads.length, 1);
+  assert.deepEqual(JSON.parse(storage.value).banks, backup('B').banks);
+});
 
 test('另一标签页在预览前新增的题库不能被旧页面覆盖', () => {
   const { storage, previewRestore } = page();
@@ -68,6 +100,34 @@ test('另一标签页在预览前新增的题库不能被旧页面覆盖', () =>
   storage.value = JSON.stringify(latest);
   assert.throws(() => previewRestore({ name: 'old.json' }, backup('A')), /刷新|变化|变更/);
   assert.deepEqual(JSON.parse(storage.value), latest);
+});
+
+test('损坏的收藏、作答时间或页码不能作为空记录覆盖本机', () => {
+  const { previewRestore, storage } = page();
+  const original = storage.value;
+  for (const corrupt of [
+    bank => { bank.favorites.q1 = 'true'; },
+    bank => { bank.answers.q1.ts = -1; },
+    bank => { bank.lastSeqPage = 0; },
+  ]) {
+    const data = backup('B');
+    corrupt(data.banks.math);
+    assert.throws(() => previewRestore({ name: 'bad.json' }, data), /无效/);
+    assert.equal(storage.value, original);
+  }
+});
+
+test('恢复极大错题次数后再次答错，仍能保存有效的学习记录', () => {
+  const { previewRestore, app, storage, get, gradeAndRecord } = page();
+  const data = backup('B');
+  data.banks.math.wrongs.q1 = Number.MAX_SAFE_INTEGER;
+  previewRestore({ name: 'large.json' }, data);
+  get('mergeProgress').onclick();
+  app.session = { isCustom: false };
+  gradeAndRecord({ id: 'q1', answer: ['B'] }, ['A']);
+  const saved = JSON.parse(storage.value);
+  assert.equal(saved.banks.math.wrongs.q1, Number.MAX_SAFE_INTEGER);
+  assert.equal(saved.banks.math.answers.q1.correct, false);
 });
 
 test('预览后其他页面修改了进度，确认时保留原数据并提示刷新', () => {
